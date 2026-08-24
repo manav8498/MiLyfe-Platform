@@ -15,7 +15,7 @@ export default async function WalletPage() {
       .select('*')
       .or(`from_user_id.eq.${user.id},to_user_id.eq.${user.id}`)
       .order('created_at', { ascending: false })
-      .limit(20),
+      .limit(200),
     supabase.from('community_treasury').select('*').order('snapshot_at', { ascending: false }).limit(1).single(),
   ]);
 

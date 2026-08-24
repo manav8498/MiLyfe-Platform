@@ -7,7 +7,7 @@ interface Transaction {
   amount: number;
   type: string;
   pot: string;
-  description: string;
+  description: string | null;
   created_at: string;
 }
 

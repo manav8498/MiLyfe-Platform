@@ -1,21 +1,32 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { PiggyBank, Heart, Wallet, Send } from 'lucide-react';
+import { BarChart3, Download, Heart, PiggyBank, Send, Wallet } from 'lucide-react';
+import { format } from 'date-fns';
 import { toast } from 'sonner';
 import { AnimatedBalance, UBICelebration } from '@/components/wallet/animated-balance';
 import { SendFlow } from '@/components/wallet/send-flow';
 import { JarManager } from '@/components/wallet/jar-manager';
 import { TransactionList } from '@/components/wallet/transaction-list';
 import { useRealtimeWallet } from '@/lib/hooks/use-realtime-wallet';
-import { claimReward } from '@/lib/actions/wallet';
 
 interface Props {
   userId: string;
   wallet: any;
-  transactions: any[];
+  transactions: Transaction[];
   treasury: any;
+}
+
+interface Transaction {
+  id: string;
+  from_user_id: string | null;
+  to_user_id: string | null;
+  amount: number;
+  type: string;
+  pot: string;
+  description: string | null;
+  created_at: string;
 }
 
 export function WalletView({ userId, wallet, transactions, treasury }: Props) {
@@ -32,10 +43,59 @@ export function WalletView({ userId, wallet, transactions, treasury }: Props) {
   });
 
   const totalBalance = balance.spending + balance.savings + balance.community;
+  const monthlySummaries = useMemo(
+    () => buildMonthlySummaries(transactions, userId),
+    [transactions, userId]
+  );
+  const currentMonth = monthlySummaries[0] ?? {
+    monthKey: format(new Date(), 'yyyy-MM'),
+    label: format(new Date(), 'MMM yyyy'),
+    income: 0,
+    outflow: 0,
+    net: 0,
+    count: 0,
+  };
+  const maxMonthlyMovement = Math.max(
+    1,
+    ...monthlySummaries.map((summary) => Math.max(summary.income, summary.outflow))
+  );
 
   // Detect UBI arrival from real-time
   if (lastTransaction?.type === 'ubi' && !showUBI) {
     // Would trigger celebration — for now, check on page load if last_ubi_at is recent
+  }
+
+  function handleExportCsv() {
+    if (transactions.length === 0) {
+      toast.error('No transactions to export');
+      return;
+    }
+
+    const rows = transactions.map((tx) => {
+      const direction = getTransactionDirection(tx, userId);
+      return [
+        tx.id,
+        tx.created_at,
+        tx.type,
+        tx.pot,
+        direction,
+        direction === 'incoming' ? tx.amount : -tx.amount,
+        tx.description,
+      ];
+    });
+    const csv = [
+      ['id', 'created_at', 'type', 'pot', 'direction', 'signed_amount', 'description'],
+      ...rows,
+    ].map((row) => row.map(csvEscape).join(',')).join('\n');
+
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `mly-transactions-${format(new Date(), 'yyyy-MM-dd')}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+    toast.success('Transaction CSV exported');
   }
 
   return (
@@ -117,6 +177,73 @@ export function WalletView({ userId, wallet, transactions, treasury }: Props) {
         </div>
       )}
 
+      {/* Rich transaction summary */}
+      <div className="rounded-lg border p-4">
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <h2 className="flex items-center gap-2 font-semibold">
+            <BarChart3 className="h-4 w-4 text-primary" />
+            Monthly Summary
+          </h2>
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            disabled={transactions.length === 0}
+            className="inline-flex items-center justify-center rounded-md border px-3 py-2 text-sm font-medium transition-colors hover:bg-muted/50 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Download className="mr-2 h-4 w-4" />
+            Export CSV
+          </button>
+        </div>
+
+        <div className="grid grid-cols-3 gap-3">
+          <div className="rounded-lg bg-green-50 p-3 text-center dark:bg-green-950/30">
+            <p className="text-[10px] font-medium uppercase text-green-700 dark:text-green-300">Incoming</p>
+            <p className="text-sm font-bold text-green-700 dark:text-green-300">{currentMonth.income.toFixed(2)}</p>
+          </div>
+          <div className="rounded-lg bg-red-50 p-3 text-center dark:bg-red-950/30">
+            <p className="text-[10px] font-medium uppercase text-red-700 dark:text-red-300">Outgoing</p>
+            <p className="text-sm font-bold text-red-700 dark:text-red-300">{currentMonth.outflow.toFixed(2)}</p>
+          </div>
+          <div className="rounded-lg bg-muted p-3 text-center">
+            <p className="text-[10px] font-medium uppercase text-muted-foreground">Net</p>
+            <p className={`text-sm font-bold ${currentMonth.net >= 0 ? 'text-green-600' : 'text-red-500'}`}>
+              {currentMonth.net >= 0 ? '+' : ''}{currentMonth.net.toFixed(2)}
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-4 space-y-3" aria-label="Monthly transaction trends">
+          {monthlySummaries.length === 0 ? (
+            <p className="py-3 text-center text-sm text-muted-foreground">No monthly activity yet</p>
+          ) : (
+            monthlySummaries.slice(0, 6).map((summary) => (
+              <div key={summary.monthKey} className="space-y-1.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-medium">{summary.label}</span>
+                  <span className={summary.net >= 0 ? 'text-green-600' : 'text-red-500'}>
+                    {summary.net >= 0 ? '+' : ''}{summary.net.toFixed(2)} $MLY
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <div className="h-2 overflow-hidden rounded-full bg-muted">
+                    <div
+                      className="h-full rounded-full bg-green-500"
+                      style={{ width: `${Math.max(4, (summary.income / maxMonthlyMovement) * 100)}%` }}
+                    />
+                  </div>
+                  <div className="h-2 overflow-hidden rounded-full bg-muted">
+                    <div
+                      className="h-full rounded-full bg-red-400"
+                      style={{ width: `${Math.max(4, (summary.outflow / maxMonthlyMovement) * 100)}%` }}
+                    />
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+
       {/* Transaction History (paginated + filterable) */}
       <TransactionList initialTransactions={transactions} userId={userId} />
 
@@ -142,4 +269,53 @@ export function WalletView({ userId, wallet, transactions, treasury }: Props) {
       )}
     </div>
   );
+}
+
+function getTransactionDirection(tx: Transaction, userId: string) {
+  if (tx.to_user_id === userId && tx.from_user_id !== userId) return 'incoming';
+  if (tx.from_user_id === userId && tx.to_user_id !== userId) return 'outgoing';
+  if (tx.type === 'spend' || tx.type === 'burn' || tx.type === 'community_contribution') return 'outgoing';
+  return 'incoming';
+}
+
+function buildMonthlySummaries(transactions: Transaction[], userId: string) {
+  const summaries = new Map<string, {
+    monthKey: string;
+    label: string;
+    income: number;
+    outflow: number;
+    net: number;
+    count: number;
+  }>();
+
+  for (const tx of transactions) {
+    const createdAt = new Date(tx.created_at);
+    const monthKey = format(createdAt, 'yyyy-MM');
+    const existing = summaries.get(monthKey) ?? {
+      monthKey,
+      label: format(createdAt, 'MMM yyyy'),
+      income: 0,
+      outflow: 0,
+      net: 0,
+      count: 0,
+    };
+    const direction = getTransactionDirection(tx, userId);
+    if (direction === 'incoming') {
+      existing.income += tx.amount;
+      existing.net += tx.amount;
+    } else {
+      existing.outflow += tx.amount;
+      existing.net -= tx.amount;
+    }
+    existing.count += 1;
+    summaries.set(monthKey, existing);
+  }
+
+  return Array.from(summaries.values()).sort((a, b) => b.monthKey.localeCompare(a.monthKey));
+}
+
+function csvEscape(value: string | number | null | undefined) {
+  const text = String(value ?? '');
+  if (/[",\n]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
+  return text;
 }
