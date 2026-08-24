@@ -20,6 +20,7 @@ export default async function HomePage() {
     activeProposalsRes,
     surplusRes,
     treasuryRes,
+    quickPostSpaceRes,
   ] = await Promise.all([
     supabase.from('profiles').select('*').eq('id', user.id).single(),
     supabase.from('wallets').select('*').eq('user_id', user.id).single(),
@@ -30,6 +31,7 @@ export default async function HomePage() {
     supabase.from('proposals').select('id, title, votes_for, votes_against, closes_at').eq('status', 'active').order('created_at', { ascending: false }).limit(3),
     supabase.from('surplus_items').select('id, title, category, available_until').eq('status', 'available').gt('available_until', new Date().toISOString()).limit(3),
     supabase.from('community_treasury').select('balance, citizen_count').order('snapshot_at', { ascending: false }).limit(1).single(),
+    supabase.from('forum_spaces').select('id').eq('slug', 'general').maybeSingle(),
   ]);
 
   const profile = profileRes.data;
@@ -39,6 +41,7 @@ export default async function HomePage() {
 
   return (
     <HomeDashboard
+      userId={user.id}
       profile={profile}
       wallet={walletRes.data}
       standing={standingRes.data}
@@ -48,6 +51,7 @@ export default async function HomePage() {
       activeProposals={activeProposalsRes.data || []}
       surplus={surplusRes.data || []}
       treasury={treasuryRes.data}
+      quickPostSpaceId={quickPostSpaceRes.data?.id ?? null}
     />
   );
 }

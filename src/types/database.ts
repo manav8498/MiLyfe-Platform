@@ -197,6 +197,8 @@ export type Database = {
           author_id: string;
           title: string;
           body: string;
+          media_url: string | null;
+          media_type: 'image' | null;
           pinned: boolean;
           locked: boolean;
           upvotes: number;
@@ -209,6 +211,8 @@ export type Database = {
           author_id: string;
           title: string;
           body: string;
+          media_url?: string | null;
+          media_type?: 'image' | null;
           pinned?: boolean;
           locked?: boolean;
         };

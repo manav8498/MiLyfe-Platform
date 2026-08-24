@@ -174,6 +174,11 @@ export function ForumView({ userId, spaces, recentPosts }: Props) {
                       <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-3">
                         {post.body}
                       </p>
+                      {post.media_url && (
+                        <div className="mt-3 overflow-hidden rounded-xl bg-gray-100 dark:bg-harbor-800">
+                          <img src={post.media_url} alt="" className="max-h-80 w-full object-cover" />
+                        </div>
+                      )}
                       <div className="flex items-center gap-4 mt-3 text-xs text-gray-500">
                         <span className="flex items-center gap-1">
                           <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />

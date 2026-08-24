@@ -2,8 +2,10 @@
 
 import Link from 'next/link';
 import { Wallet, GraduationCap, Store, Landmark, Gift, Shield, TrendingUp, Users } from 'lucide-react';
+import { QuickPostCard } from './quick-post-card';
 
 interface Props {
+  userId: string;
   profile: any;
   wallet: any;
   standing: any;
@@ -13,6 +15,7 @@ interface Props {
   activeProposals: any[];
   surplus: any[];
   treasury: any;
+  quickPostSpaceId: string | null;
 }
 
 function getGreeting(): string {
@@ -25,8 +28,9 @@ function getGreeting(): string {
 }
 
 export function HomeDashboard({
+  userId,
   profile, wallet, standing, rewards, enrollments,
-  openQuests, activeProposals, surplus, treasury,
+  openQuests, activeProposals, surplus, treasury, quickPostSpaceId,
 }: Props) {
   const totalBalance = wallet
     ? wallet.spending_balance + wallet.savings_balance + wallet.community_balance
@@ -195,6 +199,8 @@ export function HomeDashboard({
           </div>
         )}
       </div>
+
+      <QuickPostCard userId={userId} spaceId={quickPostSpaceId} />
 
       {/* Community pulse - glass card */}
       {treasury && (
