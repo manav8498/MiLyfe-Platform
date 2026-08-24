@@ -1,7 +1,12 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
-const PUBLIC_ROUTES = ['/', '/login', '/signup', '/auth/callback'];
+const PUBLIC_ROUTES = ['/', '/login', '/signup', '/auth/callback', '/news', '/wiki', '/apps'];
+
+function isPublicRoute(pathname: string) {
+  return PUBLIC_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`))
+    || pathname.startsWith('/auth');
+}
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
@@ -31,7 +36,7 @@ export async function updateSession(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
   // Allow public routes
-  if (PUBLIC_ROUTES.some(route => pathname === route || pathname.startsWith('/auth'))) {
+  if (isPublicRoute(pathname)) {
     return supabaseResponse;
   }
 

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { EmptyState } from '@/components/ui/empty-state';
+import { GuestConversionCta } from '@/components/shell/guest-conversion-cta';
 
 const CATEGORIES = [
   { value: '', label: 'All' },
@@ -42,6 +43,11 @@ export function AppsView({ apps }: Props) {
         <h1 className="page-title">Apps</h1>
         <p className="page-subtitle">Community-built tools and services</p>
       </div>
+
+      <GuestConversionCta
+        title="Build your MiLyfe toolkit"
+        description="Join MiLyfe to install apps, earn $MLY bounties, and publish tools for your community."
+      />
 
       {/* Search */}
       <div className="relative">

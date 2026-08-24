@@ -5,6 +5,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Avatar } from '@/components/ui/avatar';
 import { EmptyState } from '@/components/ui/empty-state';
+import { GuestConversionCta } from '@/components/shell/guest-conversion-cta';
 import { formatDistanceToNow } from 'date-fns';
 
 const CATEGORY_COLORS: Record<string, string> = {
@@ -29,6 +30,10 @@ export function NewsView({ featured, articles }: Props) {
           <h1 className="page-title">News</h1>
           <p className="page-subtitle">Community journalism, by citizens</p>
         </div>
+        <GuestConversionCta
+          title="Get the full community view"
+          description="Join MiLyfe to publish stories, vote, earn $MLY, and connect with neighbors."
+        />
         <EmptyState
           icon={Newspaper}
           title="No news yet"
@@ -44,6 +49,11 @@ export function NewsView({ featured, articles }: Props) {
         <h1 className="page-title">News</h1>
         <p className="page-subtitle">Community journalism, by citizens</p>
       </div>
+
+      <GuestConversionCta
+        title="Get the full community view"
+        description="Join MiLyfe to publish stories, vote, earn $MLY, and connect with neighbors."
+      />
 
       {/* Featured articles */}
       {featured.length > 0 && (

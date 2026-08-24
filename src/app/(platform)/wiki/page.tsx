@@ -1,5 +1,4 @@
 import { createServerSupabase } from '@/lib/supabase/server';
-import { redirect } from 'next/navigation';
 import { WikiView } from './wiki-view';
 
 export const metadata = { title: 'Wiki' };
@@ -7,7 +6,6 @@ export const metadata = { title: 'Wiki' };
 export default async function WikiPage() {
   const supabase = createServerSupabase();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect('/login');
 
   const { data: pages } = await supabase
     .from('wiki_pages')
@@ -18,7 +16,7 @@ export default async function WikiPage() {
 
   return (
     <WikiView
-      userId={user.id}
+      userId={user?.id ?? null}
       pages={pages || []}
     />
   );

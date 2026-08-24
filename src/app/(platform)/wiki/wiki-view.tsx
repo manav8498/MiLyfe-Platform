@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { BookOpen, Plus, Search, Edit, Clock } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
@@ -13,7 +14,7 @@ import { toast } from 'sonner';
 import { formatDistanceToNow } from 'date-fns';
 
 interface Props {
-  userId: string;
+  userId: string | null;
   pages: any[];
 }
 
@@ -28,6 +29,10 @@ export function WikiView({ userId, pages }: Props) {
 
   async function createPage(e: React.FormEvent) {
     e.preventDefault();
+    if (!userId) {
+      toast.error('Sign in to create a wiki page');
+      return;
+    }
     if (!title.trim() || !body.trim()) return;
     setSubmitting(true);
 
@@ -79,10 +84,16 @@ export function WikiView({ userId, pages }: Props) {
           <h1 className="page-title">Wiki</h1>
           <p className="page-subtitle">Community knowledge base</p>
         </div>
-        <Button size="sm" onClick={() => { setShowCreate(!showCreate); setSelectedPage(null); }}>
-          <Plus className="h-4 w-4 mr-1" aria-hidden="true" />
-          New Page
-        </Button>
+        {userId ? (
+          <Button size="sm" onClick={() => { setShowCreate(!showCreate); setSelectedPage(null); }}>
+            <Plus className="h-4 w-4 mr-1" aria-hidden="true" />
+            New Page
+          </Button>
+        ) : (
+          <Link href="/signup">
+            <Button size="sm" variant="harbor">Join to contribute</Button>
+          </Link>
+        )}
       </div>
 
       {/* Search */}
@@ -98,7 +109,7 @@ export function WikiView({ userId, pages }: Props) {
       </div>
 
       {/* Create page form */}
-      {showCreate && (
+      {userId && showCreate && (
         <Card className="border-teal-200 dark:border-teal-800">
           <CardHeader>
             <CardTitle>New Wiki Page</CardTitle>
@@ -181,7 +192,12 @@ export function WikiView({ userId, pages }: Props) {
             <EmptyState
               icon={BookOpen}
               title="No wiki pages yet"
-              description="Be the first to contribute knowledge to the community wiki."
+              description={userId ? 'Be the first to contribute knowledge to the community wiki.' : 'Published community knowledge will appear here.'}
+              action={!userId && (
+                <Link href="/signup">
+                  <Button size="sm">Join MiLyfe</Button>
+                </Link>
+              )}
             />
           ) : (
             Object.entries(grouped).map(([cat, catPages]) => (

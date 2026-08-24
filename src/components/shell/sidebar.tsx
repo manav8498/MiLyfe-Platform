@@ -48,9 +48,14 @@ const NAV_ITEMS = [
   { href: '/apps', label: 'Apps', icon: Grid3X3 },
 ];
 
+const PUBLIC_NAV_ITEMS = NAV_ITEMS.filter(({ href }) =>
+  ['/news', '/wiki', '/apps'].includes(href)
+);
+
 export function Sidebar() {
   const pathname = usePathname();
   const { user } = useAppStore();
+  const navItems = user ? NAV_ITEMS : PUBLIC_NAV_ITEMS;
 
   return (
     <aside
@@ -59,15 +64,15 @@ export function Sidebar() {
     >
       {/* Logo */}
       <div className="h-14 flex items-center justify-between px-4 border-b border-gray-100 dark:border-harbor-800">
-        <Link href="/home" className="flex items-center gap-2 min-h-0 min-w-0">
+        <Link href={user ? '/home' : '/'} className="flex items-center gap-2 min-h-0 min-w-0">
           <img src="/logo.png" alt="MiLyfe" className="h-8 w-auto" />
         </Link>
-        <NotificationBell />
+        {user && <NotificationBell />}
       </div>
 
       {/* Nav items */}
       <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-0.5">
-        {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+        {navItems.map(({ href, label, icon: Icon }) => {
           const isActive = pathname === href || pathname.startsWith(href + '/');
           return (
             <Link
@@ -89,8 +94,9 @@ export function Sidebar() {
       </nav>
 
       {/* User footer */}
-      {user && (
-        <div className="p-3 border-t border-gray-100 dark:border-harbor-800">
+      <div className="p-3 border-t border-gray-100 dark:border-harbor-800">
+        {user ? (
+          <>
           <div className="flex items-center justify-between mb-2 px-2">
             <DarkModeToggle />
           </div>
@@ -108,8 +114,24 @@ export function Sidebar() {
               <p className="text-xs text-gray-500 truncate">@{user.username}</p>
             </div>
           </Link>
-        </div>
-      )}
+          </>
+        ) : (
+          <div className="space-y-2">
+            <Link
+              href="/signup"
+              className="flex min-h-[40px] items-center justify-center rounded-lg bg-harbor-800 px-3 text-sm font-medium text-white transition-colors hover:bg-harbor-700"
+            >
+              Join MiLyfe
+            </Link>
+            <Link
+              href="/login"
+              className="flex min-h-[40px] items-center justify-center rounded-lg border border-gray-200 px-3 text-sm font-medium text-harbor-800 transition-colors hover:bg-gray-50 dark:border-harbor-700 dark:text-white dark:hover:bg-harbor-900"
+            >
+              Sign in
+            </Link>
+          </div>
+        )}
+      </div>
     </aside>
   );
 }

@@ -2,8 +2,20 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Wallet, GraduationCap, Store, Landmark, User } from 'lucide-react';
+import {
+  BookOpen,
+  GraduationCap,
+  Grid3X3,
+  Landmark,
+  LogIn,
+  Newspaper,
+  Store,
+  User,
+  UserPlus,
+  Wallet,
+} from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
+import { useAppStore } from '@/lib/store';
 
 const MOBILE_NAV = [
   { href: '/wallet', label: 'Pocket', icon: Wallet },
@@ -13,8 +25,18 @@ const MOBILE_NAV = [
   { href: '/profile', label: 'You', icon: User },
 ];
 
+const GUEST_MOBILE_NAV = [
+  { href: '/news', label: 'News', icon: Newspaper },
+  { href: '/wiki', label: 'Wiki', icon: BookOpen },
+  { href: '/apps', label: 'Apps', icon: Grid3X3 },
+  { href: '/login', label: 'Sign in', icon: LogIn },
+  { href: '/signup', label: 'Join', icon: UserPlus },
+];
+
 export function BottomNav() {
   const pathname = usePathname();
+  const { user } = useAppStore();
+  const navItems = user ? MOBILE_NAV : GUEST_MOBILE_NAV;
 
   return (
     <nav
@@ -22,7 +44,7 @@ export function BottomNav() {
       aria-label="Mobile navigation"
     >
       <div className="flex items-center justify-around h-16 px-2">
-        {MOBILE_NAV.map(({ href, label, icon: Icon }) => {
+        {navItems.map(({ href, label, icon: Icon }) => {
           const isActive = pathname === href || pathname.startsWith(href + '/');
           return (
             <Link
