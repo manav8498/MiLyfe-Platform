@@ -23,16 +23,35 @@ async function getCitizenCount() {
     const supabase = createServiceSupabase();
     const { data } = await supabase
       .from('community_treasury')
-      .select('citizen_count')
+      .select('citizen_count, balance')
+      .order('created_at', { ascending: false })
+      .limit(1)
       .single();
-    return data?.citizen_count || 12847;
+    return {
+      citizens: data?.citizen_count || 0,
+      treasury: data?.balance || 0,
+    };
   } catch {
-    return 12847;
+    return { citizens: 0, treasury: 0 };
+  }
+}
+
+async function getModuleCount() {
+  try {
+    const supabase = createServiceSupabase();
+    const { count } = await supabase
+      .from('learn_modules')
+      .select('id', { count: 'exact', head: true })
+      .eq('is_active', true);
+    return count || 0;
+  } catch {
+    return 0;
   }
 }
 
 export default async function LandingPage() {
-  const citizenCount = await getCitizenCount();
+  const { citizens: citizenCount, treasury: treasuryBalance } = await getCitizenCount();
+  const moduleCount = await getModuleCount();
 
   return (
     <div className="min-h-screen bg-surface-light dark:bg-surface-dark overflow-hidden">
@@ -70,7 +89,9 @@ export default async function LandingPage() {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-teal-500" />
               </span>
-              {citizenCount.toLocaleString()} citizens and growing
+              {citizenCount > 0
+                ? `${citizenCount.toLocaleString()} citizens and growing`
+                : 'Now open — be among the first citizens'}
             </div>
 
             <h1 className="text-5xl md:text-7xl font-bold leading-[1.1] tracking-tight text-balance">
@@ -110,11 +131,17 @@ export default async function LandingPage() {
             <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">Citizens</p>
           </div>
           <div>
-            <p className="text-2xl font-bold tabular-nums text-mly-600 dark:text-mly-400">$2.5M</p>
+            <p className="text-2xl font-bold tabular-nums text-mly-600 dark:text-mly-400">
+              {treasuryBalance >= 1_000_000
+                ? `$${(treasuryBalance / 1_000_000).toFixed(1)}M`
+                : treasuryBalance >= 1_000
+                ? `$${(treasuryBalance / 1_000).toFixed(0)}K`
+                : `$${treasuryBalance.toFixed(0)}`}
+            </p>
             <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">Treasury</p>
           </div>
           <div>
-            <p className="text-2xl font-bold tabular-nums text-teal-600 dark:text-teal-400">35+</p>
+            <p className="text-2xl font-bold tabular-nums text-teal-600 dark:text-teal-400">{moduleCount}</p>
             <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">Learning Modules</p>
           </div>
           <div>

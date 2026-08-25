@@ -38,12 +38,12 @@ export default async function Image() {
             <span style={{ fontSize: 16, color: '#9fb8d9' }}>Community Currency</span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <span style={{ fontSize: 36, fontWeight: 'bold', color: '#00C1AE' }}>160</span>
-            <span style={{ fontSize: 16, color: '#9fb8d9' }}>Bounties</span>
+            <span style={{ fontSize: 36, fontWeight: 'bold', color: '#00C1AE' }}>Free</span>
+            <span style={{ fontSize: 16, color: '#9fb8d9' }}>Forever</span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <span style={{ fontSize: 36, fontWeight: 'bold', color: '#ffffff' }}>14</span>
-            <span style={{ fontSize: 16, color: '#9fb8d9' }}>Core Routes</span>
+            <span style={{ fontSize: 36, fontWeight: 'bold', color: '#ffffff' }}>Open</span>
+            <span style={{ fontSize: 16, color: '#9fb8d9' }}>Source</span>
           </div>
         </div>
 
